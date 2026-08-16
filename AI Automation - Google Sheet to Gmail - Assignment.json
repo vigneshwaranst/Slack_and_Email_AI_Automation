@@ -1,0 +1,163 @@
+{
+  "name": "AI Automation - Google Sheet to Gmail",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DbXTL_aWW0k5YRv2Wom4Wudj-lfpDvjKXuiIyxO4lhA",
+          "mode": "list",
+          "cachedResultName": "Student_Enrollment",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DbXTL_aWW0k5YRv2Wom4Wudj-lfpDvjKXuiIyxO4lhA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1146721554,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DbXTL_aWW0k5YRv2Wom4Wudj-lfpDvjKXuiIyxO4lhA/edit#gid=1146721554"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -688,
+        -160
+      ],
+      "id": "5562cacb-c5fa-4b7d-9717-d8a2c166e660",
+      "name": "Student_Enrollment",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "TclbHVOCaQVBRx5l",
+          "name": "AI Automation"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        -160
+      ],
+      "id": "2b974f4c-73d8-4a6a-9ebf-353e5fc68565",
+      "name": "Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7cb9a112-1456-4ecd-9675-fba2e3e90092",
+              "name": "=Student_Name",
+              "value": "={{$json.Name}}",
+              "type": "string"
+            },
+            {
+              "id": "4b18f8b8-8c15-491b-86a0-a17d7482c6ea",
+              "name": "Student_Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "3069d1a3-2508-43ce-b9a4-d5529fe831a3",
+              "name": "Email_Subject",
+              "value": "={{\"Course Enrollment Update - \" + $json.Course}}",
+              "type": "string"
+            },
+            {
+              "id": "106c3c28-2ee4-4c81-bfaa-8eb3d19a89ae",
+              "name": "Email_Body",
+              "value": "={{`Hi ${$json.Name},  Your enrollment details are:  Course: ${$json.Course} Fee Paid: ${$json.Fee_Paid ? 'Yes' : 'No'} City: ${$json.City} Enrollment Date: ${$json.Enrolled_Date}  Thank you.`}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -464,
+        -160
+      ],
+      "id": "9e43cf9b-8ca2-4fbf-9319-dc8784c428aa",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Student_Email }}",
+        "subject": "={{ $json.Email_Subject }}",
+        "message": "={{(() => {\nconst data = $('Student_Enrollment').item.json;\nreturn `Hi ${data.Name},<br><br>\nThank you for enrolling with us! We are happy to have you on board.<br><br>\nPlease find your enrollment details below:<br><br>\n<b>Student ID:</b> ${data.Student_ID}<br>\n<b>Name:</b> ${data.Name}<br>\n<b>Course:</b> ${data.Course}<br>\n<b>Fee Paid:</b> ${data.Fee_Paid ? 'Yes' : 'No'}<br>\n<b>City:</b> ${data.City}<br>\n<b>Enrollment Date:</b> ${data.Enrolled_Date}<br><br>\nThank you for choosing us. We wish you a successful and enjoyable learning journey!<br><br>\nBest regards,<br>\nEnrollment Team`;\n})()}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        -160
+      ],
+      "id": "4cbfcfa1-c11d-4e51-a856-eda239918081",
+      "name": "Send a message",
+      "webhookId": "30695e82-19c2-44a7-88cf-8c7a1f4d6f3e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9CxQwIjP1ApU2rJf",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger": {
+      "main": [
+        [
+          {
+            "node": "Student_Enrollment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Student_Enrollment": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8976c19f-8051-4079-8ca9-2f1e765f9c9e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8c951d3ec0caac73f345d67225e23c4f2a7055c1c31793fd0b74287b13c5a610"
+  },
+  "nodeGroups": [],
+  "id": "8gj3lJzFsCAts72d",
+  "tags": []
+}

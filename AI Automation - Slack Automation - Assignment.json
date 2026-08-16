@@ -1,0 +1,218 @@
+{
+  "name": "Slack Automation - Assignment",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "channelId": {
+          "__rl": true,
+          "value": "C0BPUHPURDL",
+          "mode": "list",
+          "cachedResultName": "all-aiwithvignesh"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        -112
+      ],
+      "id": "f930e840-8574-4a61-bc67-ebdad2300126",
+      "name": "Receive Dish Name",
+      "webhookId": "c237692f-f4e6-422d-a150-e28cd0f675d4",
+      "credentials": {
+        "slackApi": {
+          "id": "pm4xc88uXTpOxZRY",
+          "name": "Slack account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8a1cda8a-fae6-4531-8cb1-1b25fe87a873",
+              "leftValue": "={{ $json.bot_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -832,
+        -112
+      ],
+      "id": "33ec5d86-ac51-4335-80b3-ddd1df8b1ce6",
+      "name": "Ignore Bot Messages"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "86538949-f0e4-4d27-8707-24b708a9e67d",
+              "name": "dish_name",
+              "value": "={{$json.text}}",
+              "type": "string"
+            },
+            {
+              "id": "f1507429-4cdb-425e-9977-89d38883aef5",
+              "name": "channel_id",
+              "value": "={{$json.channel}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -576,
+        -112
+      ],
+      "id": "0b953db2-ce0e-46b4-ab20-3bd94a483c15",
+      "name": "Prepare Recipe Input"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a recipe assistant.\n\nThe user entered this recipe/dish name:\n{{$json.dish_name}}\n\nFirst validate the input.\n\nIf the input is empty, only whitespace, random letters, gibberish, meaningless text, or not a recognizable food/dish name, respond exactly with:\n\nI couldn't recognize that dish name. Please enter a valid recipe or dish name and try again.\n\nDo not invent a recipe for unclear or meaningless input.\n\nIf the input is a valid and recognizable dish name, generate the recipe in this format:\n\nDish Name: {{$json.dish_name}}\n\nIngredients:\n- List each ingredient with an approximate quantity.\n\nPreparation Steps:\n1. Give clear, simple step-by-step cooking instructions.\n2. Keep the instructions concise and practical.\n\nServing Suggestion:\n- Add one short serving suggestion.\n\nKeep the response suitable for posting directly in Slack.\nDo not include unnecessary introductions or extra commentary."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -352,
+        -112
+      ],
+      "id": "6dd4f82b-a414-41a2-a7e5-9b3afd7e9d37",
+      "name": "Generate Recipe",
+      "credentials": {
+        "openAiApi": {
+          "id": "rhlaxoc3iDSMhuqQ",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "=C0BPUHPURDL",
+          "mode": "id"
+        },
+        "text": "={{ $json.output[0].content[0].text }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        16,
+        -112
+      ],
+      "id": "fe67cc7d-d4db-431e-a92a-256781ca0a61",
+      "name": "Send Recipe to Slack",
+      "webhookId": "c6bc511b-f512-4505-a353-2c0e8fb99ff0",
+      "credentials": {
+        "slackApi": {
+          "id": "pm4xc88uXTpOxZRY",
+          "name": "Slack account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Dish Name": {
+      "main": [
+        [
+          {
+            "node": "Ignore Bot Messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ignore Bot Messages": {
+      "main": [
+        [
+          {
+            "node": "Prepare Recipe Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Recipe Input": {
+      "main": [
+        [
+          {
+            "node": "Generate Recipe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Recipe": {
+      "main": [
+        [
+          {
+            "node": "Send Recipe to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "30a6b514-222a-44a9-ad87-9a7592ecb117",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8c951d3ec0caac73f345d67225e23c4f2a7055c1c31793fd0b74287b13c5a610"
+  },
+  "nodeGroups": [],
+  "id": "fmRCO89aEb0Ed07v",
+  "tags": []
+}
